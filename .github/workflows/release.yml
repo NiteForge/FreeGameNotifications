@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag name for the release (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore source/FreeGameNotifications.csproj
+
+      - name: Build Project (Release)
+        run: dotnet build source/FreeGameNotifications.csproj -c Release --no-restore -p:DebugType=none -p:DebugSymbols=false
+
+      - name: Package Playnite Extension (.pext)
+        id: package
+        shell: pwsh
+        run: |
+          $outDir = "source/bin/Release/net462"
+          $tag = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "${{ github.event.inputs.tag_name }}" }
+          $cleanVer = $tag.TrimStart('v')
+          $versionTag = $cleanVer -replace '\.', '_'
+          $pextName = "FreeGameNotificationsNG_${versionTag}.pext"
+          $pextPath = "source/bin/$pextName"
+
+          Compress-Archive -Path "$outDir\*" -DestinationPath $pextPath -Force
+          $hash = (Get-FileHash $pextPath -Algorithm SHA256).Hash
+          $checksumPath = "source/bin/SHA256SUMS.txt"
+          Set-Content -Path $checksumPath -Value "$hash  $pextName" -Encoding UTF8
+
+          echo "pext_name=$pextName" >> $env:GITHUB_OUTPUT
+          echo "pext_path=$pextPath" >> $env:GITHUB_OUTPUT
+          echo "checksum_path=$checksumPath" >> $env:GITHUB_OUTPUT
+          echo "sha256=$hash" >> $env:GITHUB_OUTPUT
+          echo "clean_version=$cleanVer" >> $env:GITHUB_OUTPUT
+          echo "release_tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Extract Release Notes from CHANGELOG
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.package.outputs.clean_version }}"
+          $tag = "${{ steps.package.outputs.release_tag }}"
+          $hash = "${{ steps.package.outputs.sha256 }}"
+          $pextName = "${{ steps.package.outputs.pext_name }}"
+
+          $notes = ""
+          if (Test-Path "CHANGELOG.md") {
+            $cl = Get-Content "CHANGELOG.md" -Raw
+            $verPat = "(?ms)^## \[$([regex]::Escape($ver))\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
+            if ($cl -match $verPat) { $notes = $Matches[1].Trim() }
+          }
+          if ([string]::IsNullOrWhiteSpace($notes)) {
+            $notes = "Release $tag of FreeGameNotificationsNG for Playnite."
+          }
+
+          $notes += "`r`n`r`n---`r`n### Package Integrity`r`n- **File:** ``$pextName```r`n- **SHA-256:** ``$hash```r`n`r`n---`r`n**Full Changelog:** https://github.com/gOOvER/playnite-FreeGameNotificationsNG/blob/main/CHANGELOG.md"
+          Set-Content -Path "source/bin/RELEASE_NOTES.md" -Value $notes -Encoding UTF8
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: FreeGameNotificationsNG ${{ steps.package.outputs.release_tag }}
+          tag_name: ${{ steps.package.outputs.release_tag }}
+          body_path: source/bin/RELEASE_NOTES.md
+          files: |
+            ${{ steps.package.outputs.pext_path }}
+            ${{ steps.package.outputs.checksum_path }}

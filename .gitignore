@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 .vscode/settings.json
 tools/Addins/*
+*.pext

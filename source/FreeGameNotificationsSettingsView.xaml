@@ -4,77 +4,72 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             d:DesignHeight="400" d:DesignWidth="600">
-    <Grid Margin="5">
-        <Grid.RowDefinitions>
-            <!-- These only take up needed space -->
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <!-- The last item takes remaining space -->
-        </Grid.RowDefinitions>
+             d:DesignHeight="560" d:DesignWidth="680">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16">
 
-        <TextBlock Grid.Row="0"
-                   Margin="5"
-                   Text="Show notifications for games already collected:" 
-                   ToolTip="Check this if you'd like to see notifications for games you already have" 
-                   TextWrapping="Wrap" />
+            <!-- Store Sources -->
+            <Border BorderBrush="#33ffffff" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource LOCFgnSectionStores}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <UniformGrid Columns="2">
+                        <CheckBox Content="Epic Games Store" IsChecked="{Binding Settings.EnableEpic}" HorizontalAlignment="Left" Margin="0,0,12,8" />
+                        <CheckBox Content="Steam (Free-to-Keep)" IsChecked="{Binding Settings.EnableSteam}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                        <CheckBox Content="GOG" IsChecked="{Binding Settings.EnableGog}" HorizontalAlignment="Left" Margin="0,0,12,8" />
+                        <CheckBox Content="itch.io" IsChecked="{Binding Settings.EnableItchIo}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                        <CheckBox Content="Ubisoft Connect" IsChecked="{Binding Settings.EnableUbisoft}" HorizontalAlignment="Left" Margin="0,0,12,0" />
+                        <CheckBox Content="Prime Gaming" IsChecked="{Binding Settings.EnablePrimeGaming}" HorizontalAlignment="Left" Margin="0,0,0,0" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
 
-        <CheckBox Grid.Row="1" 
-                  Margin="5"
-                  IsChecked="{Binding Settings.AlwaysShowNotifications}" 
-                  ToolTip="Check this if you'd like to see notifications for games you already have" 
-                  HorizontalAlignment="Left" />
-        
-        <TextBlock Grid.Row="2"
-                   Margin="5"
-                   TextWrapping="Wrap" 
-                   Text="Check Interval (in hours ; minimum value: 1, maximum value: 24)" />
-        
-        <TextBox Grid.Row="3" 
-                 Margin="5"
-                 Text="{Binding Settings.CheckInterval}" 
-                 InputScope="Number" 
-                 Width="50" 
-                 HorizontalAlignment="Left" />
-        
-        <TextBlock Grid.Row="4" 
-                   Margin="5"
-                   Text="Save shown notifications in a local history and do not show them again:" 
-                   ToolTip="Check this if you'd like to not see notifications you've already seen" 
-                   TextWrapping="Wrap" />
-        
-        <CheckBox Grid.Row="5" 
-                  Margin="5"
-                  IsChecked="{Binding Settings.UseNotificationHistory}" 
-                  ToolTip="Check this if you'd like to not see notifications you've already seen" />
-        
-        <TextBlock Grid.Row="6" 
-                   Margin="5"
-                   Text="Local History (read-only, copiable):" />
-        
-        <ListBox Grid.Row="7" 
-                 Margin="5"
-                 ItemsSource="{Binding Settings.History}">
-            
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBox Background="Transparent" 
-                                 BorderThickness="0" 
-                                 Text="{Binding Path=., Mode=OneWay}" 
-                                 IsReadOnly="True" 
-                                 TextWrapping="Wrap" />
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </Grid>
+            <!-- Schedule & Behavior -->
+            <Border BorderBrush="#33ffffff" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource LOCFgnSectionGeneral}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
 
+                    <CheckBox Content="{DynamicResource LOCFgnAlwaysShow}"
+                              IsChecked="{Binding Settings.AlwaysShowNotifications}"
+                              HorizontalAlignment="Left" Margin="0,0,0,10" />
 
+                    <CheckBox Content="{DynamicResource LOCFgnUseHistory}"
+                              IsChecked="{Binding Settings.UseNotificationHistory}"
+                              HorizontalAlignment="Left" Margin="0,0,0,12" />
+
+                    <DockPanel LastChildFill="True">
+                        <TextBlock Text="{DynamicResource LOCFgnCheckInterval}" VerticalAlignment="Center" Margin="0,0,12,0" DockPanel.Dock="Left" />
+                        <TextBlock Text="{Binding Settings.CheckInterval, StringFormat={}{0} h}" Width="42" TextAlignment="Right" VerticalAlignment="Center" DockPanel.Dock="Right" />
+                        <Slider Minimum="1" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding Settings.CheckInterval, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Actions & Notification History -->
+            <Border BorderBrush="#33ffffff" BorderThickness="1" CornerRadius="8" Padding="14">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="{DynamicResource LOCFgnSectionHistory}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" DockPanel.Dock="Left" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="{DynamicResource LOCFgnCheckNow}" Command="{Binding CheckNowCommand}" Padding="12,5" Margin="0,0,8,0" />
+                            <Button Content="{DynamicResource LOCFgnClearHistory}" Command="{Binding ClearHistoryCommand}" Padding="12,5" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <TextBlock Text="{Binding StatusMessage}" Opacity="0.85" Margin="0,0,0,8" TextWrapping="Wrap" />
+
+                    <ListBox ItemsSource="{Binding HistoryItems}" MinHeight="120" MaxHeight="220">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBox Background="Transparent" BorderThickness="0"
+                                         Text="{Binding Path=., Mode=OneWay}"
+                                         IsReadOnly="True" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

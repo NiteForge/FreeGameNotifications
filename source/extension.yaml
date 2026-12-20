@@ -1,12 +1,16 @@
 ﻿Id: FreeGameNotifications_e053a9fe-117f-40fd-ab46-0e09ac442ca9
-Name: Free Game Notifications
-Author: Epidemicz, AlexeSimon
-Version: 1.1.2
-Module: FreeGameNotifications.dll
+Name: FreeGameNotificationsNG
+Author: gOOvER
+Version: 1.0.0
+Module: FreeGameNotificationsNG.dll
 Type: GenericPlugin
 Icon: icon.png
 Links:
-    - Name: GitHub
-      Url: https://github.com/epidemicz/FreeGameNotifications
-    - Name: Ko-fi (Support Epidemicz' Development)
-      Url: https://ko-fi.com/epidemicz
+  - Name: Website
+    Url: https://playnite.goover.dev
+  - Name: GitHub
+    Url: https://github.com/gOOvER/playnite-FreeGameNotificationsNG
+  - Name: Issues
+    Url: https://github.com/gOOvER/playnite-FreeGameNotificationsNG/issues
+  - Name: Ko-fi
+    Url: https://ko-fi.com/goover

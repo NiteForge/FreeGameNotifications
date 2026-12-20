@@ -1,0 +1,41 @@
+name: CI Build & Package
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & Package (.pext)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore source/FreeGameNotifications.csproj
+
+      - name: Build Project (Release)
+        run: dotnet build source/FreeGameNotifications.csproj -c Release --no-restore -p:DebugType=none -p:DebugSymbols=false
+
+      - name: Package Playnite Extension (.pext)
+        shell: pwsh
+        run: |
+          $outDir = "source/bin/Release/net462"
+          $pextPath = "source/bin/FreeGameNotificationsNG_ci.pext"
+          Compress-Archive -Path "$outDir\*" -DestinationPath $pextPath -Force
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: FreeGameNotificationsNG-pext
+          path: source/bin/FreeGameNotificationsNG_ci.pext

@@ -1,5 +1,16 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-
+    <sys:String x:Key="LOCFgnSectionStores">Monitored Store Sources</sys:String>
+    <sys:String x:Key="LOCFgnSectionGeneral">Notifications &amp; Schedule</sys:String>
+    <sys:String x:Key="LOCFgnSectionHistory">Notification History</sys:String>
+    <sys:String x:Key="LOCFgnAlwaysShow">Show notifications even for games already in my Playnite library</sys:String>
+    <sys:String x:Key="LOCFgnUseHistory">Remember shown notifications in local history (do not repeat)</sys:String>
+    <sys:String x:Key="LOCFgnCheckInterval">Check interval (1–24 hours):</sys:String>
+    <sys:String x:Key="LOCFgnCheckNow">Check Now</sys:String>
+    <sys:String x:Key="LOCFgnClearHistory">Clear History</sys:String>
+    <sys:String x:Key="LOCFgnChecking">Checking enabled stores for free games...</sys:String>
+    <sys:String x:Key="LOCFgnFoundNewCount">Found {0} new free game(s)!</sys:String>
+    <sys:String x:Key="LOCFgnNoNewFreeGames">No new free games found right now.</sys:String>
+    <sys:String x:Key="LOCFgnHistoryCleared">Notification history cleared.</sys:String>
 </ResourceDictionary>

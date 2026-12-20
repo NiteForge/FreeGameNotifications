@@ -1,21 +1,37 @@
 ﻿using Playnite.SDK;
 using Playnite.SDK.Data;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 
 namespace FreeGameNotifications
 {
     public class FreeGameNotificationsSettings : ObservableObject
     {
         private bool alwaysShowNotifications = false;
-        private int checkInterval = 6; // in hours ; minimum is every 1 hour
+        private int checkInterval = 6; // hours (1..24)
         private bool useNotificationHistory = true;
         private List<string> history = new List<string>();
 
+        // Enabled Store Sources
+        private bool enableEpic = true;
+        private bool enableSteam = true;
+        private bool enableGog = true;
+        private bool enableItchIo = false;
+        private bool enableUbisoft = false;
+        private bool enablePrimeGaming = false;
 
         public bool AlwaysShowNotifications { get => alwaysShowNotifications; set => SetValue(ref alwaysShowNotifications, value); }
         public int CheckInterval { get => checkInterval; set => SetValue(ref checkInterval, value); }
         public bool UseNotificationHistory { get => useNotificationHistory; set => SetValue(ref useNotificationHistory, value); }
         public List<string> History { get => history; set => SetValue(ref history, value); }
+
+        public bool EnableEpic { get => enableEpic; set => SetValue(ref enableEpic, value); }
+        public bool EnableSteam { get => enableSteam; set => SetValue(ref enableSteam, value); }
+        public bool EnableGog { get => enableGog; set => SetValue(ref enableGog, value); }
+        public bool EnableItchIo { get => enableItchIo; set => SetValue(ref enableItchIo, value); }
+        public bool EnableUbisoft { get => enableUbisoft; set => SetValue(ref enableUbisoft, value); }
+        public bool EnablePrimeGaming { get => enablePrimeGaming; set => SetValue(ref enablePrimeGaming, value); }
     }
 
     public class FreeGameNotificationsSettingsViewModel : ObservableObject, ISettings
@@ -31,67 +47,115 @@ namespace FreeGameNotifications
             {
                 settings = value;
                 OnPropertyChanged();
+                SyncHistoryObservable();
             }
         }
 
+        private string statusMessage = string.Empty;
+        public string StatusMessage
+        {
+            get => statusMessage;
+            set => SetValue(ref statusMessage, value);
+        }
+
+        public ObservableCollection<string> HistoryItems { get; } = new ObservableCollection<string>();
+
+        public RelayCommand CheckNowCommand { get; }
+        public RelayCommand ClearHistoryCommand { get; }
+
         public FreeGameNotificationsSettingsViewModel(FreeGameNotifications plugin)
         {
-            // Injecting your plugin instance is required for Save/Load method because Playnite saves data to a location based on what plugin requested the operation.
             this.plugin = plugin;
 
-            // Load saved settings.
             var savedSettings = plugin.LoadPluginSettings<FreeGameNotificationsSettings>();
-
-            // LoadPluginSettings returns null if no saved data is available.
-            if (savedSettings != null)
+            Settings = savedSettings ?? new FreeGameNotificationsSettings();
+            if (Settings.History == null)
             {
-                Settings = savedSettings;
+                Settings.History = new List<string>();
+            }
+            SyncHistoryObservable();
+
+            CheckNowCommand = new RelayCommand(() => _ = RunManualCheckAsync());
+            ClearHistoryCommand = new RelayCommand(ClearHistory);
+        }
+
+        public void NotifyHistoryChanged()
+        {
+            var app = System.Windows.Application.Current;
+            if (app?.Dispatcher != null && !app.Dispatcher.CheckAccess())
+            {
+                app.Dispatcher.BeginInvoke(new System.Action(SyncHistoryObservable));
             }
             else
             {
-                Settings = new FreeGameNotificationsSettings();
+                SyncHistoryObservable();
             }
+        }
+
+        private void SyncHistoryObservable()
+        {
+            HistoryItems.Clear();
+            if (Settings?.History != null)
+            {
+                foreach (var item in Settings.History)
+                {
+                    HistoryItems.Add(item);
+                }
+            }
+        }
+
+        private async Task RunManualCheckAsync()
+        {
+            StatusMessage = ResourceProvider.GetString("LOCFgnChecking") ?? "Checking enabled stores...";
+            int found = await plugin.CheckAllStoresAsync(manualTrigger: false);
+            StatusMessage = found > 0
+                ? string.Format(ResourceProvider.GetString("LOCFgnFoundNewCount") ?? "Found {0} new free game(s)!", found)
+                : (ResourceProvider.GetString("LOCFgnNoNewFreeGames") ?? "No new free games found right now.");
+        }
+
+        private void ClearHistory()
+        {
+            if (Settings.History == null)
+            {
+                Settings.History = new List<string>();
+            }
+            Settings.History.Clear();
+            SyncHistoryObservable();
+            StatusMessage = ResourceProvider.GetString("LOCFgnHistoryCleared") ?? "Notification history cleared.";
         }
 
         public void BeginEdit()
         {
-            // Code executed when settings view is opened and user starts editing values.
             EditingClone = Serialization.GetClone(Settings);
+            StatusMessage = string.Empty;
+            SyncHistoryObservable();
         }
 
         public void CancelEdit()
         {
-            // Code executed when user decides to cancel any changes made since BeginEdit was called.
-            // This method should revert any changes made to Option1 and Option2.
             Settings = EditingClone;
+            StatusMessage = string.Empty;
         }
 
         public void EndEdit()
         {
-            // Code executed when user decides to confirm changes made since BeginEdit was called.
-            // This method should save settings made to Option1 and Option2.
             plugin.SavePluginSettings(Settings);
+            plugin.ResetTimer(Settings.CheckInterval);
+            _ = plugin.CheckAllStoresAsync();
         }
 
         public bool VerifySettings(out List<string> errors)
         {
-            // Code execute when user decides to confirm changes made since BeginEdit was called.
-            // Executed before EndEdit is called and EndEdit is not called if false is returned.
-            // List of errors is presented to user if verification fails.
             errors = new List<string>();
 
-            if (settings.CheckInterval < 1)
+            if (Settings.CheckInterval < 1)
             {
-                settings.CheckInterval = 1;
+                Settings.CheckInterval = 1;
             }
-            else if (settings.CheckInterval > 24)
+            else if (Settings.CheckInterval > 24)
             {
-                settings.CheckInterval = 24;
+                Settings.CheckInterval = 24;
             }
-
-            this.plugin.ResetTimer(settings.CheckInterval);
-
-            _ = this.plugin.CheckEpicGameStore();
 
             return true;
         }
