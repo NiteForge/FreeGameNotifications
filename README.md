@@ -1,14 +1,14 @@
 # FreeGameNotificationsNG for Playnite
 
-[![CI Build & Package](https://github.com/gOOvER/playnite-FreeGameNotificationsNG/actions/workflows/build.yml/badge.svg)](https://github.com/gOOvER/playnite-FreeGameNotificationsNG/actions/workflows/build.yml)
-[![GitHub Release](https://img.shields.io/github/v/release/gOOvER/playnite-FreeGameNotificationsNG?style=flat-square)](https://github.com/gOOvER/playnite-FreeGameNotificationsNG/releases)
-[![Website](https://img.shields.io/badge/playnite.goover.dev-Showcase%20%26%20Downloads-ea8024?style=flat-square&logo=googlechrome&logoColor=white)](https://playnite.goover.dev)
+[![CI Build & Package](https://github.com/NiteForge/FreeGameNotifications/actions/workflows/build.yml/badge.svg)](https://github.com/NiteForge/FreeGameNotifications/actions/workflows/build.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/gOOvER/playnite-FreeGameNotificationsNG?style=flat-square)](https://github.com/NiteForge/FreeGameNotifications/releases)
+[![Website](https://img.shields.io/badge/niteforge.dev-Showcase%20%26%20Downloads-ea8024?style=flat-square&logo=googlechrome&logoColor=white)](https://niteforge.dev)
 [![Support](https://img.shields.io/badge/Support-donate.goover.dev-ff69b4?style=flat-square&logo=ko-fi&logoColor=white)](https://donate.goover.dev)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://dsc.gg/goover)
 
 A modernized Playnite generic plugin that notifies you directly inside Playnite whenever **free-to-keep PC games** are available across **Epic Games Store**, **Steam**, **GOG**, **itch.io**, **Ubisoft Connect**, and **Prime Gaming**.
 
-[Official Showcase & Downloads](https://playnite.goover.dev/) | [GitHub Repository](https://github.com/gOOvER/playnite-FreeGameNotificationsNG) | [Issue Tracker](https://github.com/gOOvER/playnite-FreeGameNotificationsNG/issues) | [Contributors](CONTRIBUTORS.md) | [Discord](https://dsc.gg/goover)
+[Official Showcase & Downloads](https://niteforge.dev/) | [GitHub Repository](https://github.com/NiteForge/FreeGameNotifications) | [Issue Tracker](https://github.com/NiteForge/FreeGameNotifications/issues) | [Contributors](CONTRIBUTORS.md) | [Discord](https://dsc.gg/goover)
 
 ---
 

@@ -77,7 +77,7 @@ jobs:
             $notes = "Release $tag of FreeGameNotificationsNG for Playnite."
           }
 
-          $notes += "`r`n`r`n---`r`n### Package Integrity`r`n- **File:** ``$pextName```r`n- **SHA-256:** ``$hash```r`n`r`n---`r`n**Full Changelog:** https://github.com/gOOvER/playnite-FreeGameNotificationsNG/blob/main/CHANGELOG.md"
+          $notes += "`r`n`r`n---`r`n### Package Integrity`r`n- **File:** ``$pextName```r`n- **SHA-256:** ``$hash```r`n`r`n---`r`n**Full Changelog:** https://github.com/NiteForge/FreeGameNotifications/blob/main/CHANGELOG.md"
           Set-Content -Path "source/bin/RELEASE_NOTES.md" -Value $notes -Encoding UTF8
 
       - name: Publish GitHub Release

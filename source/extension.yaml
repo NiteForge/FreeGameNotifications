@@ -1,5 +1,5 @@
 Id: goover_FreeGameNotificationsNG_Plugin
-Name: FreeGameNotificationsNG
+Name: FreeGameNotifications Reforged
 Author: gOOvER
 Version: 1.0.0
 Module: FreeGameNotificationsNG.dll
@@ -7,10 +7,10 @@ Type: GenericPlugin
 Icon: icon.png
 Links:
   - Name: Website
-    Url: https://playnite.goover.dev
+    Url: https://niteforge.dev
   - Name: GitHub
-    Url: https://github.com/gOOvER/playnite-FreeGameNotificationsNG
+    Url: https://github.com/NiteForge/FreeGameNotifications
   - Name: Issues
-    Url: https://github.com/gOOvER/playnite-FreeGameNotificationsNG/issues
+    Url: https://github.com/NiteForge/FreeGameNotifications/issues
   - Name: Ko-fi
     Url: https://ko-fi.com/goover
