@@ -94,7 +94,7 @@ namespace FreeGameNotifications
         {
             yield return new MainMenuItem
             {
-                MenuSection = "@FreeGameNotificationsNG",
+                MenuSection = "@FreeGameNotifications Reforged",
                 Description = ResourceProvider.GetString("LOCFgnCheckNow") ?? "Check for free games now",
                 Action = (actionArgs) => { _ = CheckAllStoresAsync(manualTrigger: true); }
             };
